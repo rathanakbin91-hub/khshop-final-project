@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ទំនិញ: អ្នកគ្រប់គ្នាអានបាន (public), តែសរសេរបានលុះត្រាតែ Login
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // ការកម្ម៉ង់: Login ទើបអានបាន/សរសេរបាន ហើយអានបានតែ Order របស់ខ្លួនឯង
+    match /orders/{orderId} {
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow update, delete: if false;
+    }
+  }
+}
